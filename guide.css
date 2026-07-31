@@ -1,0 +1,140 @@
+/* =========================================================
+   1000tische – Einrichtungsguide (geführter Bedarfs-Dialog)
+   Nutzt Tokens/Buttons/Felder aus style.css
+   ========================================================= */
+
+.guide-shell { min-height: calc(100vh - 66px); display: flex; flex-direction: column; background: var(--cream); }
+
+/* Fortschritt */
+.guide-progress { position: sticky; top: 66px; z-index: 50; background: rgba(251,249,245,.9); backdrop-filter: saturate(180%) blur(12px); border-bottom: 1px solid var(--line); }
+.guide-progress .wrap { display: flex; align-items: center; gap: 16px; height: 52px; }
+.guide-progress .bar { flex: 1; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.guide-progress .bar span { display: block; height: 100%; width: 0; background: var(--wine); border-radius: 999px; transition: width .45s var(--ease); }
+.guide-progress .count { font-size: .82rem; font-weight: 600; color: var(--stone); white-space: nowrap; }
+
+/* Bühne */
+.guide-stage { flex: 1; display: flex; align-items: center; padding: 48px 0 64px; }
+.guide-step { width: 100%; max-width: 780px; margin: 0 auto; }
+.guide-step[hidden] { display: none; }
+
+.guide-step .eyebrow { text-align: center; }
+.guide-step h2 { font-size: clamp(1.6rem, 4vw, 2.5rem); text-align: center; letter-spacing: -.022em; color: var(--ink); }
+.guide-step .help { text-align: center; color: var(--graphite); font-size: 1.04rem; margin-top: 12px; }
+
+/* Options-Raster */
+.opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 34px; }
+.opt-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+.opt {
+  position: relative; display: flex; align-items: center; gap: 14px; text-align: left;
+  background: var(--white); border: 1.5px solid var(--line); border-radius: 14px; padding: 18px 20px;
+  font: inherit; font-size: 1.05rem; font-weight: 600; color: var(--ink); cursor: pointer; width: 100%;
+  transition: border-color .18s var(--ease), box-shadow .18s var(--ease), transform .12s var(--ease), background .18s var(--ease);
+}
+.opt:hover { border-color: var(--wine); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+.opt .emo { font-size: 1.5rem; line-height: 1; flex: none; }
+.opt .opt-ic { flex: none; display: inline-flex; color: var(--wine); }
+.opt .opt-ic svg { width: 26px; height: 26px; display: block; }
+.opt .lab { display: flex; flex-direction: column; gap: 2px; }
+.opt .lab small { font-weight: 500; color: var(--stone); font-size: .84rem; }
+.opt .tick { margin-left: auto; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line); flex: none; display: grid; place-items: center; color: #fff; transition: background .18s, border-color .18s; }
+.opt .tick svg { width: 15px; height: 15px; opacity: 0; transition: opacity .15s; }
+.opt.selected { border-color: var(--wine); background: rgba(120,21,45,.035); box-shadow: 0 0 0 3px rgba(120,21,45,.08); }
+.opt.selected .tick { background: var(--wine); border-color: var(--wine); }
+.opt.selected .tick svg { opacity: 1; }
+
+/* Visuelle Stil-Karten */
+.opt-visual { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 34px; }
+.opt-card {
+  position: relative; border-radius: 16px; overflow: hidden; border: 1.5px solid var(--line); cursor: pointer;
+  background: var(--white); min-height: 190px; display: flex; align-items: flex-end; padding: 0;
+  transition: border-color .18s var(--ease), box-shadow .18s var(--ease), transform .12s var(--ease);
+}
+.opt-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.opt-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.opt-card .veil { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(15,10,8,.05), rgba(15,10,8,.72)); }
+.opt-card .lab { position: relative; z-index: 2; color: #fff; font-weight: 700; font-size: 1.12rem; padding: 18px 18px; }
+.opt-card .tick { position: absolute; top: 12px; right: 12px; z-index: 3; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.7); background: rgba(0,0,0,.25); display: grid; place-items: center; }
+.opt-card .tick svg { width: 15px; height: 15px; color: #fff; opacity: 0; }
+.opt-card.no-img { min-height: 190px; align-items: center; justify-content: center; background: var(--sand); }
+.opt-card.no-img .lab { color: var(--ink); text-align: center; padding: 20px; }
+.opt-card.no-img .veil { display: none; }
+.opt-card.selected { border-color: var(--wine); box-shadow: 0 0 0 3px rgba(120,21,45,.2); }
+.opt-card.selected .tick { background: var(--wine); border-color: var(--wine); }
+.opt-card.selected .tick svg { opacity: 1; }
+
+/* Navigation */
+.guide-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 32px; }
+.guide-nav .hint { font-size: .84rem; color: var(--stone); }
+.btn-back { background: none; border: none; color: var(--graphite); font: inherit; font-weight: 600; cursor: pointer; padding: 10px 6px; display: inline-flex; align-items: center; gap: 6px; }
+.btn-back:hover { color: var(--wine); }
+.btn-back[hidden] { visibility: hidden; display: inline-flex; }
+
+/* Intro */
+.guide-intro { text-align: center; max-width: 680px; margin: 0 auto; }
+.guide-intro h1 { font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -.03em; color: var(--ink); }
+.guide-intro .sub { font-size: 1.15rem; color: var(--graphite); margin-top: 18px; }
+.guide-intro .points { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 22px; margin: 28px 0 32px; }
+.guide-intro .points li { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); }
+.guide-intro .points svg { width: 20px; height: 20px; color: var(--wine); }
+.guide-intro .meta { margin-top: 18px; font-size: .9rem; color: var(--stone); }
+.guide-intro .meta a { color: var(--wine); font-weight: 700; text-decoration: none; }
+
+/* Zusammenfassung + Kontakt */
+.summary { background: var(--white); border: 1.5px solid var(--line); border-radius: 16px; padding: 22px 24px; margin-top: 26px; }
+.summary h3 { font-size: 1.05rem; margin-bottom: 14px; }
+.summary dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; }
+.summary dt { color: var(--stone); font-size: .9rem; font-weight: 600; }
+.summary dd { font-size: .96rem; font-weight: 600; color: var(--ink); }
+.summary .edit { background: none; border: none; color: var(--wine); font: inherit; font-weight: 600; font-size: .84rem; cursor: pointer; padding: 0; margin-left: 8px; }
+.summary .empty { color: var(--stone); font-weight: 500; }
+
+.chip-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid var(--line); background: var(--white); border-radius: 999px; padding: 9px 15px; font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; transition: all .15s var(--ease); }
+.chip:hover { border-color: var(--wine); }
+.chip.selected { border-color: var(--wine); background: rgba(120,21,45,.05); color: var(--wine); }
+.chip .tick { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; }
+.chip .tick svg { width: 11px; height: 11px; color: #fff; opacity: 0; }
+.chip.selected .tick { background: var(--wine); border-color: var(--wine); }
+.chip.selected .tick svg { opacity: 1; }
+
+.guide-form { margin-top: 26px; display: grid; gap: 15px; }
+.guide-form .lab-block { font-size: .95rem; font-weight: 700; color: var(--ink); margin-top: 6px; }
+
+.guide-danke { text-align: center; max-width: 620px; margin: 0 auto; }
+.guide-danke .check { width: 68px; height: 68px; border-radius: 50%; background: rgba(120,21,45,.1); color: var(--wine); display: grid; place-items: center; margin: 0 auto 18px; }
+.guide-danke h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); }
+.guide-danke p { color: var(--graphite); font-size: 1.08rem; margin-top: 12px; }
+.guide-danke .brief { text-align: left; margin-top: 24px; }
+
+/* Fade-Übergang */
+.fade-enter { animation: gfade .38s var(--ease); }
+@keyframes gfade { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fade-enter { animation: none; } }
+
+/* =========================================================
+   Eingebettete Variante (in der Landingpage unter dem Hero)
+   ========================================================= */
+.guide-embed { background: var(--sand); }
+.guide-embed-card {
+  max-width: 920px; margin: 0 auto; background: var(--white);
+  border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-md); overflow: hidden;
+}
+.guide-embed .guide-progress { position: static; top: auto; background: var(--cream); border-bottom: 1px solid var(--line); backdrop-filter: none; }
+.guide-embed .guide-progress .wrap { padding: 0 24px; }
+.guide-embed .guide-stage { display: block; padding: 0; min-height: 460px; }
+.guide-embed .guide-step { max-width: 100%; padding: 34px 30px 30px; }
+.guide-embed .guide-intro { padding: 34px 30px; }
+.guide-embed .guide-danke { padding: 40px 30px; }
+.guide-embed .guide-form { max-width: 620px; margin-left: auto; margin-right: auto; }
+.guide-embed .summary { max-width: 620px; margin-left: auto; margin-right: auto; }
+
+/* Responsive */
+@media (max-width: 640px) {
+  .opt-grid, .opt-grid.cols-3, .opt-visual { grid-template-columns: 1fr; }
+  .guide-stage { padding: 30px 0 48px; }
+  .summary dl { grid-template-columns: 1fr; gap: 4px 0; }
+  .summary dd { margin-bottom: 8px; }
+  .guide-progress { top: 56px; }
+  .guide-embed .guide-step { padding: 26px 18px 22px; }
+}
