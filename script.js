@@ -115,7 +115,7 @@ function initForm() {
     }
     function failure() {
       btn.disabled = false; btn.textContent = label;
-      alert('Das hat leider nicht geklappt. Bitte rufen Sie uns an: +43 1 586 70 60');
+      alert('Das hat leider nicht geklappt. Bitte rufen Sie uns an: +43 1 586 97 66');
     }
 
     if (FORM_ENDPOINT) {

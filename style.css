@@ -75,16 +75,15 @@ h1, h2, h3 { line-height: 1.06; letter-spacing: -0.022em; font-weight: 700; }
   transition: background .3s var(--ease), box-shadow .3s var(--ease), border-color .3s var(--ease);
   border-bottom: 1px solid transparent;
 }
-.site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 66px; }
-.site-header.scrolled { background: rgba(251,249,245,.82); backdrop-filter: saturate(180%) blur(18px); border-bottom-color: var(--line); }
-.brand { display: flex; flex-direction: column; line-height: 1.05; text-decoration: none; color: #fff; transition: color .3s var(--ease); }
-.brand .name { font-weight: 800; font-size: 1.06rem; letter-spacing: .01em; }
-.brand .name b { color: inherit; }
-.brand .sub { font-size: .64rem; letter-spacing: .26em; text-transform: uppercase; opacity: .82; }
-.site-header.scrolled .brand { color: var(--ink); }
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 74px; }
+/* Header dauerhaft hell, damit das Original-Logo in Originalfarben lesbar bleibt */
+.site-header { background: rgba(251,249,245,.86); backdrop-filter: saturate(180%) blur(18px); border-bottom-color: var(--line); }
+.site-header.scrolled { background: rgba(251,249,245,.94); box-shadow: 0 1px 0 rgba(0,0,0,.04); }
+.brand { display: flex; align-items: center; text-decoration: none; }
+.brand img { display: block; height: 44px; width: auto; }
 .header-actions { display: flex; align-items: center; gap: 14px; }
-.header-phone { text-decoration: none; font-weight: 600; font-size: .98rem; color: #fff; transition: color .3s var(--ease); white-space: nowrap; }
-.site-header.scrolled .header-phone { color: var(--ink); }
+.header-phone { text-decoration: none; font-weight: 600; font-size: .98rem; color: var(--ink); transition: color .3s var(--ease); white-space: nowrap; }
+.header-phone:hover { color: var(--wine); }
 .header-actions .btn { padding: 11px 20px; font-size: .95rem; }
 
 /* ---------- Hero ---------- */
@@ -242,8 +241,8 @@ form.lead { display: grid; gap: 15px; }
 /* ---------- Footer ---------- */
 footer { background: var(--cream); border-top: 1px solid var(--line); padding: 54px 0 108px; font-size: .92rem; color: var(--graphite); }
 .foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 32px; }
-.foot-grid .name { font-weight: 800; font-size: 1.1rem; color: var(--ink); }
-.foot-grid .name span { display: block; font-size: .64rem; letter-spacing: .24em; text-transform: uppercase; color: var(--stone); font-weight: 600; margin-top: 3px; }
+.foot-logo { display: block; height: 52px; width: auto; }
+.foot-claim { font-size: .64rem; letter-spacing: .24em; text-transform: uppercase; color: var(--stone); font-weight: 600; margin-top: 10px; }
 .foot-grid h4 { font-size: .78rem; text-transform: uppercase; letter-spacing: .12em; color: var(--stone); margin-bottom: 12px; }
 .foot-grid a { color: var(--graphite); text-decoration: none; }
 .foot-grid a:hover { color: var(--wine); }
@@ -278,6 +277,9 @@ footer { background: var(--cream); border-top: 1px solid var(--line); padding: 5
   .ref-grid { grid-template-columns: 1fr; }
   .row2 { grid-template-columns: 1fr; }
   .header-phone, .site-header .btn { display: none; }
+  .site-header .wrap { height: 62px; }
+  .brand img { height: 36px; }
+  .foot-logo { height: 44px; }
   .callbar { display: flex; }
   footer { padding-bottom: 96px; }
   .foot-grid { grid-template-columns: 1fr; gap: 26px; }
