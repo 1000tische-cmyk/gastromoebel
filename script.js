@@ -2,13 +2,7 @@
    1000tische Landingpage – Interaktion & Tracking
    ========================================================= */
 
-/* ---------------------------------------------------------
-   FORMULAR-ZIEL
-   FORM_ENDPOINT leer  -> Fallback: E-Mail-Entwurf an FALLBACK_EMAIL
-   FORM_ENDPOINT gesetzt -> POST (JSON) an euer Backend/CRM
---------------------------------------------------------- */
-var FORM_ENDPOINT = '';
-var FALLBACK_EMAIL = 'office@1000tische.at';
+/* Formular-Versand: siehe lead.js (ttSendLead) */
 
 /* ---------------------------------------------------------
    GOOGLE-BEWERTUNGEN  (echte Daten aus dem Google-Profil
@@ -93,47 +87,43 @@ function initPhoneTracking() {
   });
 }
 
-/* Anfrageformular */
+/* Anfrageformular – sendet direkt, ohne E-Mail-Programm */
 function initForm() {
   var form = document.getElementById('anfrage-form');
   if (!form) return;
+  var status = document.getElementById('form-status');
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var data = {};
     new FormData(form).forEach(function (v, k) { data[k] = v; });
-    data.seite = document.body.getAttribute('data-variante') || document.title;
+    if (data._honey) return;  /* Honeypot: von Bots ausgefüllt */
 
     var btn = form.querySelector('button[type="submit"]');
     var label = btn.textContent;
-    btn.disabled = true; btn.textContent = 'Wird gesendet …';
+    btn.disabled = true;
+    btn.textContent = 'Wird gesendet …';
+    if (status) { status.hidden = true; status.innerHTML = ''; }
 
-    function success() {
-      window.dataLayer.push({ event: 'angebotsanfrage' });
-      form.hidden = true;
-      var ok = document.getElementById('form-danke');
-      if (ok) ok.hidden = false;
-    }
-    function failure() {
-      btn.disabled = false; btn.textContent = label;
-      alert('Das hat leider nicht geklappt. Bitte rufen Sie uns an: +43 1 586 97 66');
-    }
-
-    if (FORM_ENDPOINT) {
-      fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
-        .then(function (res) { res.ok ? success() : failure(); })
-        .catch(failure);
-    } else {
-      var body = 'Name: ' + (data.name || '') +
-        '\nFirma: ' + (data.firma || '') +
-        '\nE-Mail: ' + (data.email || '') +
-        '\nTelefon: ' + (data.telefon || '') +
-        '\n\nNachricht:\n' + (data.nachricht || '') +
-        '\n\n(Anfrage über Landingpage: ' + data.seite + ')';
-      window.location.href = 'mailto:' + FALLBACK_EMAIL +
-        '?subject=' + encodeURIComponent('Angebotsanfrage über die Landingpage') +
-        '&body=' + encodeURIComponent(body);
-      success();
-    }
+    ttSendLead({
+      Name: data.name,
+      Firma: data.firma,
+      'E-Mail': data.email,
+      Telefon: data.telefon,
+      Projekt: data.nachricht,
+      Seite: document.body.getAttribute('data-variante') || document.title
+    }, 'Angebotsanfrage über die Landingpage' + (data.firma ? ' (' + data.firma + ')' : ''))
+      .then(function () {
+        window.dataLayer.push({ event: 'angebotsanfrage' });
+        form.hidden = true;
+        var ok = document.getElementById('form-danke');
+        if (ok) ok.hidden = false;
+      })
+      .catch(function () {
+        btn.disabled = false;
+        btn.textContent = label;
+        if (status) { status.innerHTML = LEAD_ERROR_HTML; status.hidden = false; }
+      });
   });
 }
 

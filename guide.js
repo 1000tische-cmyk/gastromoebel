@@ -4,8 +4,7 @@
    per dataLayer-Event + E-Mail an office@1000tische.at.
    ========================================================= */
 
-var GUIDE_FORM_ENDPOINT = '';                 /* optional: POST-Endpoint/CRM (JSON) */
-var GUIDE_FALLBACK_EMAIL = 'office@1000tische.at';
+/* Versand: siehe lead.js (ttSendLead) */
 
 var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>';
 
@@ -216,7 +215,9 @@ function renderContact() {
         '<div class="field"><label for="g-tel">Telefon *</label><input id="g-tel" name="telefon" type="tel" autocomplete="tel" required value="' + esc(c.telefon || '') + '"></div>' +
       '</div>' +
       '<div class="field"><label for="g-msg">Ihre Nachricht <span style="font-weight:400;color:var(--stone)">(optional)</span></label><textarea id="g-msg" name="nachricht" placeholder="Besonderheiten, Wünsche, gewünschter Rückruf-Zeitpunkt …">' + esc(c.nachricht || '') + '</textarea></div>' +
+      '<input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">' +
       '<button class="btn btn-primary btn-block btn-lg" type="submit">Einrichtungskonzept jetzt anfragen</button>' +
+      '<p class="form-status" id="guide-status" role="alert" hidden></p>' +
       '<p class="consent">Mit dem Absenden stimmen Sie der Verarbeitung Ihrer Daten zur Bearbeitung der Anfrage zu. Details in der <a href="https://www.1000tische.at/datenschutz" target="_blank" rel="nofollow noopener">Datenschutzerklärung</a>.</p>' +
     '</form>' +
     '</div>';
@@ -247,67 +248,65 @@ function summaryLabel(key) {
 
 function submitGuide(e) {
   e.preventDefault();
-  var f = e.target;
-  var name = f.name.value.trim(), firma = f.firma.value.trim(), ort = f.ort.value.trim(),
-      email = f.email.value.trim(), telefon = f.telefon.value.trim();
-  if (!name) return fail(f.name, 'Bitte Namen angeben');
-  if (!firma) return fail(f.firma, 'Bitte Betrieb / Firma angeben');
-  if (!ort) return fail(f.ort, 'Bitte PLZ / Ort angeben');
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail(f.email, 'Bitte gültige E-Mail angeben');
-  if (!telefon) return fail(f.telefon, 'Bitte Telefonnummer angeben');
+  var f = e.target, el = f.elements;
+  if (el['_honey'].value) return;  /* Honeypot: von Bots ausgefüllt */
 
-  state.contact = { name: name, firma: firma, ort: ort, email: email, telefon: telefon, nachricht: f.nachricht.value.trim() };
+  var name = el['name'].value.trim(), firma = el['firma'].value.trim(), ort = el['ort'].value.trim(),
+      email = el['email'].value.trim(), telefon = el['telefon'].value.trim();
+
+  ['name', 'firma', 'ort', 'email', 'telefon'].forEach(function (k) { el[k].style.borderColor = ''; });
+  setGuideStatus('');
+
+  if (!name) return fail(el['name'], 'Bitte Namen angeben');
+  if (!firma) return fail(el['firma'], 'Bitte Betrieb / Firma angeben');
+  if (!ort) return fail(el['ort'], 'Bitte PLZ / Ort angeben');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail(el['email'], 'Bitte gültige E-Mail angeben');
+  if (!telefon) return fail(el['telefon'], 'Bitte Telefonnummer angeben');
+
+  state.contact = { name: name, firma: firma, ort: ort, email: email, telefon: telefon, nachricht: el['nachricht'].value.trim() };
 
   var btn = f.querySelector('button[type="submit"]');
   btn.disabled = true; btn.textContent = 'Wird gesendet …';
 
-  var payload = {
-    betriebsart: state.answers.betriebsart || '', vorhaben: state.answers.vorhaben || '',
-    bereiche: state.answers.bereiche || [], bedarf: state.answers.bedarf || [],
-    umfang: state.answers.umfang || '', zeithorizont: state.answers.zeit || '',
-    kontakt: state.contact, quelle: 'Einrichtungsguide'
-  };
-
-  function done() {
-    window.dataLayer.push({ event: 'einrichtungsguide_anfrage' });
-    window.dataLayer.push({ event: 'angebotsanfrage' }); /* zählt in bestehende Conversion */
-    renderDanke();
-  }
-  function failed() { btn.disabled = false; btn.textContent = 'Einrichtungskonzept jetzt anfragen';
-    alert('Das hat leider nicht geklappt. Bitte rufen Sie uns an: +43 1 586 97 66'); }
-
-  if (GUIDE_FORM_ENDPOINT) {
-    fetch(GUIDE_FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-      .then(function (r) { r.ok ? done() : failed(); }).catch(failed);
-  } else {
-    window.location.href = 'mailto:' + GUIDE_FALLBACK_EMAIL +
-      '?subject=' + encodeURIComponent('Einrichtungsguide – Projektanfrage' + (state.contact.firma ? ' (' + state.contact.firma + ')' : '')) +
-      '&body=' + encodeURIComponent(briefText(payload));
-    done();
-  }
+  ttSendLead({
+    'Art des Betriebs': state.answers.betriebsart,
+    'Vorhaben': state.answers.vorhaben,
+    'Bereiche': state.answers.bereiche,
+    'Möbelbedarf': state.answers.bedarf,
+    'Umfang': state.answers.umfang,
+    'Zeithorizont': state.answers.zeit,
+    'Name': name,
+    'Firma': firma,
+    'PLZ / Ort': ort,
+    'E-Mail': email,
+    'Telefon': telefon,
+    'Nachricht': state.contact.nachricht,
+    'Quelle': 'Einrichtungsguide'
+  }, 'Einrichtungsguide – Projektanfrage' + (firma ? ' (' + firma + ')' : ''))
+    .then(function () {
+      window.dataLayer.push({ event: 'einrichtungsguide_anfrage' });
+      window.dataLayer.push({ event: 'angebotsanfrage' }); /* zählt in bestehende Conversion */
+      renderDanke();
+    })
+    .catch(function () {
+      btn.disabled = false;
+      btn.textContent = 'Einrichtungskonzept jetzt anfragen';
+      setGuideStatus(LEAD_ERROR_HTML);
+    });
 }
 
-function fail(input, msg) { input.focus(); input.style.borderColor = 'var(--wine)'; alert(msg); return false; }
+function setGuideStatus(html) {
+  var s = document.getElementById('guide-status');
+  if (!s) return;
+  s.innerHTML = html || '';
+  s.hidden = !html;
+}
 
-function briefText(p) {
-  var L = [];
-  L.push('PROJEKT-BRIEF (über den Einrichtungsguide)');
-  L.push('');
-  L.push('Betrieb:        ' + p.betriebsart);
-  L.push('Vorhaben:       ' + p.vorhaben);
-  L.push('Bereiche:       ' + (p.bereiche.join(', ') || '—'));
-  L.push('Möbelbedarf:    ' + (p.bedarf.join(', ') || '—'));
-  L.push('Umfang:         ' + p.umfang);
-  L.push('Zeithorizont:   ' + p.zeithorizont);
-  L.push('');
-  L.push('--- Kontakt ---');
-  L.push('Name:     ' + p.kontakt.name);
-  L.push('Betrieb:  ' + (p.kontakt.firma || '—'));
-  L.push('Ort:      ' + (p.kontakt.ort || '—'));
-  L.push('E-Mail:   ' + p.kontakt.email);
-  L.push('Telefon:  ' + (p.kontakt.telefon || '—'));
-  if (p.kontakt.nachricht) { L.push(''); L.push('Nachricht:'); L.push(p.kontakt.nachricht); }
-  return L.join('\n');
+function fail(input, msg) {
+  input.style.borderColor = 'var(--wine)';
+  setGuideStatus(esc(msg));
+  input.focus();
+  return false;
 }
 
 function renderDanke() {

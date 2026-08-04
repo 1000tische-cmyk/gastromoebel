@@ -223,8 +223,13 @@ section { padding: 84px 0; }
 form.lead { display: grid; gap: 15px; }
 .field { display: grid; gap: 7px; }
 .field label { font-size: .86rem; font-weight: 600; color: var(--graphite); }
+/* Grid-Kinder dürfen schrumpfen: Inputs haben durch ihr size-/cols-Attribut
+   eine intrinsische Mindestbreite (~340px), die sonst die Spalte aufbläht
+   und auf schmalen Displays aus dem Layout läuft. */
+form.lead, .guide-form, .row2, .field { min-width: 0; }
+form.lead > *, .guide-form > *, .row2 > *, .field > * { min-width: 0; }
 .field input, .field textarea {
-  font: inherit; padding: 13px 15px; border-radius: 11px; border: 1.5px solid var(--line);
+  font: inherit; width: 100%; min-width: 0; padding: 13px 15px; border-radius: 11px; border: 1.5px solid var(--line);
   background: var(--cream); color: var(--ink); transition: border-color .18s, background .18s, box-shadow .18s;
 }
 .field input::placeholder, .field textarea::placeholder { color: #b3aa9f; }
@@ -233,6 +238,17 @@ form.lead { display: grid; gap: 15px; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
 .consent { font-size: .8rem; color: var(--stone); }
 .consent a { color: var(--wine); }
+
+/* Honeypot – für Menschen unsichtbar, Bots füllen ihn aus */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* Fehlermeldung beim Absenden */
+.form-status {
+  font-size: .92rem; font-weight: 600; color: var(--wine); background: rgba(120,21,45,.07);
+  border: 1px solid rgba(120,21,45,.18); border-radius: 11px; padding: 12px 14px;
+}
+.form-status[hidden] { display: none; }
+.form-status a { color: var(--wine); white-space: nowrap; }
 #form-danke { text-align: center; padding: 24px 8px; }
 #form-danke .check { width: 62px; height: 62px; border-radius: 50%; background: rgba(120,21,45,.1); color: var(--wine); display: grid; place-items: center; margin: 0 auto 16px; }
 #form-danke h3 { font-size: 1.4rem; margin-bottom: 8px; }
@@ -253,7 +269,16 @@ footer { background: var(--cream); border-top: 1px solid var(--line); padding: 5
 /* ---------- Sticky Mobile Call-Bar ---------- */
 .callbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; display: none; gap: 10px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
   background: rgba(251,249,245,.92); backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
-.callbar .btn { flex: 1; padding: 14px; }
+.callbar .btn { flex: 1; padding: 14px; min-width: 0; }
+
+/* eTermin-Buchungsbutton (kommt über den GTM-Container, nicht aus diesem HTML):
+   liegt fix am unteren Rand mit z-index 999 und damit exakt über der Call-Bar –
+   der Haupt-CTA "Angebot anfragen" ist dadurch auf dem Handy nicht klickbar.
+   Auf Desktop bleibt der Button, dort gibt es keine Call-Bar.
+   Terminbuchung bleibt mobil über "Beratungsgespräch buchen" im Anfrage-Block erreichbar. */
+@media (max-width: 640px) {
+  #etwidgetBtn, .etwidgetBtn { display: none !important; }
+}
 
 /* ---------- Reveal-Animation ---------- */
 .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
@@ -272,7 +297,10 @@ footer { background: var(--cream); border-top: 1px solid var(--line); padding: 5
 @media (max-width: 640px) {
   section { padding: 60px 0; }
   .hero { min-height: 92vh; }
-  .hero .wrap { padding-bottom: 40px; }
+  /* svh = sichtbare Höhe ohne Browserleiste: verhindert das Springen,
+     wenn die Adressleiste beim Scrollen ein- und ausblendet */
+  @supports (height: 100svh) { .hero { min-height: 92svh; } }
+  .hero .wrap { padding-top: 104px; padding-bottom: 40px; }
   .benefits { grid-template-columns: 1fr; }
   .ref-grid { grid-template-columns: 1fr; }
   .row2 { grid-template-columns: 1fr; }
@@ -283,4 +311,22 @@ footer { background: var(--cream); border-top: 1px solid var(--line); padding: 5
   .callbar { display: flex; }
   footer { padding-bottom: 96px; }
   .foot-grid { grid-template-columns: 1fr; gap: 26px; }
+  /* lange E-Mail-Adressen dürfen umbrechen statt zu überlaufen */
+  .foot-grid a { overflow-wrap: anywhere; }
+  .form-card { padding: 26px 20px; }
+  .show-card, .ref-grid .show-card { min-height: 260px; }
+}
+/* sehr schmale Geräte (iPhone SE & Co.) */
+@media (max-width: 400px) {
+  .wrap { padding: 0 16px; }
+  /* lange Button-Beschriftungen dürfen umbrechen statt die Seite
+     breiter zu machen ("Alle Bewertungen auf Google ansehen") –
+     nur in der Call-Bar bleibt einzeilig, dort ist Platz genug */
+  .btn { white-space: normal; }
+  .callbar .btn { white-space: nowrap; }
+  .btn { padding: 15px 20px; font-size: .98rem; }
+  .btn-lg { padding: 16px 22px; font-size: 1.02rem; }
+  .callbar { gap: 8px; padding: 9px 10px calc(9px + env(safe-area-inset-bottom)); }
+  .callbar .btn { padding: 13px 10px; font-size: .95rem; }
+  .hero-trust { gap: 8px 16px; font-size: .88rem; }
 }
