@@ -1,0 +1,24 @@
+# 1000 Tische & Stühle – Gastromöbel-Landingpage
+# Alle Suchmaschinen und KI-Suchcrawler dürfen die Seite lesen.
+
+User-agent: *
+Allow: /
+
+# OpenAI-Suche (ChatGPT Search)
+User-agent: OAI-SearchBot
+Allow: /
+
+# Abrufe, die Nutzer in ChatGPT auslösen
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+Sitemap: https://gastromoebel.1000tische.at/sitemap.xml
