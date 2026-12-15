@@ -67,7 +67,8 @@ function initReviews() {
   if (countEl) countEl.textContent = GOOGLE_COUNT + ' Google-Bewertungen';
   if (linkEl) linkEl.href = GOOGLE_PROFILE_URL;
   if (noteEl) noteEl.style.display = REVIEWS_DEMO ? '' : 'none';
-  if (!grid) return;
+  /* Bewertungen stehen bereits statisch im HTML (für Suchmaschinen sichtbar) */
+  if (!grid || grid.children.length) return;
   grid.innerHTML = REVIEWS.map(function (r) {
     var stars = '★★★★★☆☆☆☆☆'.slice(5 - r.stars, 10 - r.stars);
     return '<figure class="review">' +
